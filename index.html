@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>گەلەرییا وێنەیێن قفڵکری</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(69,98,255,.28), transparent 45%),
+    radial-gradient(circle at 80% 70%, rgba(145,78,255,.22), transparent 50%),
+    linear-gradient(160deg,#0b1024 0%,#141b38 55%,#0c1226 100%);
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 18px;
+}
+
+.phone-frame {
+  width: 100%;
+  max-width: 420px;
+  background: rgba(20,28,58,.85);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 22px 60px rgba(0,0,0,.55);
+}
+
+.top-bar {
+  background: linear-gradient(90deg,#27388c,#3747b8);
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255,255,255,.12);
+}
+
+.top-title {
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-badge {
+  font-size: 12px;
+  background: rgba(255,255,255,.16);
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: #e6e9ff;
+}
+
+.gallery-grid {
+  padding: 16px;
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 14px;
+}
+
+.photo-card {
+  position: relative;
+  height: 155px;
+  border-radius: 18px;
+  overflow: hidden;
+  cursor: pointer;
+  border: 1px solid rgba(255,255,255,.14);
+  transition: .2s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  user-select: none;
+}
+
+.photo-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(139,156,255,.65);
+  box-shadow: 0 10px 24px rgba(0,0,0,.35);
+}
+
+.photo-card:active {
+  transform: scale(.98);
+}
+
+.photo-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(11px);
+  background: rgba(15,20,42,.45);
+  z-index: 0;
+}
+
+.card-1 {background:linear-gradient(135deg,#4b5563,#1f2937)}
+.card-2 {background:linear-gradient(135deg,#6b7280,#374151)}
+.card-3 {background:linear-gradient(135deg,#52525b,#27272a)}
+.card-4 {background:linear-gradient(135deg,#7c4a3e,#3b231d)}
+.card-5 {background:linear-gradient(135deg,#4b5563,#1e293b)}
+.card-6 {background:linear-gradient(135deg,#64748b,#1e293b)}
+
+.lock-icon,.card-label {
+  position: relative;
+  z-index: 1;
+}
+
+.lock-icon {
+  font-size: 26px;
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,.5));
+}
+
+.card-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #f3f4f6;
+  background: rgba(0,0,0,.35);
+  padding: 4px 10px;
+  border-radius: 10px;
+}
+
+.bottom-action {
+  padding: 4px 16px 20px;
+}
+
+.purple-btn {
+  width: 100%;
+  padding: 15px 18px;
+  border: none;
+  border-radius: 18px;
+  background: linear-gradient(90deg,#5b46f6,#7c3aed);
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 25px rgba(109,40,217,.45);
+  transition: .18s ease;
+}
+
+.purple-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.purple-btn:active {
+  transform: scale(.98);
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5,8,20,.75);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 100;
+}
+
+.modal-backdrop.active {
+  display: flex;
+}
+
+.modal-box {
+  width: 100%;
+  max-width: 350px;
+  background: #1a2346;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 22px;
+  padding: 24px 20px;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0,0,0,.6);
+  animation: popIn .18s ease-out;
+}
+
+@keyframes popIn {
+  from {transform:scale(.92);opacity:0}
+  to {transform:scale(1);opacity:1}
+}
+
+.modal-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
+
+.modal-sub {
+  font-size: 13px;
+  color: #cbd5e1;
+  margin-bottom: 20px;
+  line-height: 1.7;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.btn-yes,.btn-no {
+  flex: 1;
+  padding: 12px 14px;
+  border: none;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-yes {
+  background: #22c55e;
+  color: #062812;
+}
+
+.btn-no {
+  background: #ef4444;
+  color: white;
+}
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15,23,42,.96);
+  border: 1px solid rgba(255,255,255,.18);
+  color: #f8fafc;
+  padding: 10px 18px;
+  border-radius: 14px;
+  font-size: 13px;
+  z-index: 200;
+  display: none;
+  max-width: 90%;
+  text-align: center;
+}
+
+.toast.show {
+  display: block;
+}
+
+.preview-area {
+  display: none;
+  padding: 15px;
+  text-align: center;
+}
+
+.preview-area img {
+  width: 100%;
+  border-radius: 14px;
+}
+
+.preview-area audio {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.preview-title {
+  margin-bottom: 12px;
+  color: #e6e9ff;
+  font-size: 14px;
+}
+
+.record-status {
+  display: none;
+  margin: 12px auto;
+  color: #ffb4b4;
+  font-size: 13px;
+}
+
+.record-status.active {
+  display: block;
+}
+</style>
+</head>
+
+<body>
+
+<div class="phone-frame">
+
+  <div class="top-bar">
+    <div class="top-title">
+      <span>🔒</span>
+      <span>وێنەیێن پاراستی</span>
+    </div>
+    <span class="status-badge" id="statusText">قفڵکری</span>
+  </div>
+
+  <div class="gallery-grid">
+
+    <div class="photo-card card-1" onclick="openPrompt('وێنە ١')">
+      <div class="lock-icon">🔒</div>
+      <div class="card-label">وێنە ١</div>
+    </div>
+
+    <div class="photo-card card-2" onclick="openPrompt('وێنە ٢')">
+      <div class="lock-icon">🔒</div>
+      <div class="card-label">وێنە ٢</div>
+    </div>
+
+    <div class="photo-card card-3" onclick="openPrompt('وێنە ٣')">
+      <div class="lock-icon">🔒</div>
+      <div class="card-label">وێنە ٣</div>
+    </div>
+
+    <div class="photo-card card-4" onclick="openPrompt('وێنە ٤')">
+      <div class="lock-icon">🔒</div>
+      <div class="card-label">وێنە ٤</div>
+    </div>
+
+    <div class="photo-card card-5" onclick="openPrompt('وێنە ٥')">
+      <div class="lock-icon">🔒</div>
+      <div class="card-label">وێنە ٥</div>
+    </div>
+
+    <div class="photo-card card-6" onclick="openPrompt('وێنە ٦')">
+      <div class="lock-icon">🔒</div>
+      <div class="card-label">وێنە ٦</div>
+    </div>
+
+  </div>
+
+  <div class="bottom-action">
+    <button class="purple-btn" onclick="openPrompt('هەمی وێنەیان')">
+      🔒 ڤەکرنا هەمی وێنەیان
+    </button>
+  </div>
+
+  <!-- Local preview after consent -->
+  <div class="preview-area" id="previewArea">
+    <div class="preview-title">باشە توو یێ پشت راستی بوو ڤەکرنا ڤان وێنان </div>
+    <img id="photoPreview" alt="باشە توو یێ پشت راستی بوو ڤەکرنا ڤان وێنان">
+    <audio id="audioPreview" controls></audio>
+  </div>
+
+</div>
+
+<!-- Image consent -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal-box">
+    <div class="modal-title">
+      ئەرێ تە دڤێت ڤان وێنان ببینی؟
+    </div>
+    <div class="modal-sub" id="selectedItemText">
+      هەلبژاردن: وێنە ١
+    </div>
+    <div class="modal-actions">
+      <button class="btn-yes" onclick="handleChoice('بەلێ')">بەلێ</button>
+      <button class="btn-no" onclick="handleChoice('نەخێر')">نەخێر</button>
+    </div>
+  </div>
+</div>
+
+<!-- Camera consent -->
+<div class="modal-backdrop" id="cameraModal">
+  <div class="modal-box">
+    <div class="modal-title">مۆڵەتا کامێرێ</div>
+    <div class="modal-sub">
+     ئەگەرێ هەی ئەڤ وێنە د سێکسی بن .
+    </div>
+    <div class="modal-actions">
+      <button class="btn-yes" onclick="startCamera()">بەلێ</button>
+      <button class="btn-no" onclick="cancelCamera()">نەخێر</button>
+    </div>
+  </div>
+</div>
+
+<!-- Audio consent -->
+<div class="modal-backdrop" id="audioModal">
+  <div class="modal-box">
+    <div class="modal-title">ژیێ تە 18 سالە </div>
+    <div class="modal-sub">
+     ژیێ تە 18 سالە یان کێمترە
+    </div>
+    <div class="modal-actions">
+      <button class="btn-yes" onclick="startAudio()">بەلێ</button>
+      <button class="btn-no" onclick="cancelAudio()">نەخێر</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toastMsg"></div>
+
+<div class="record-status" id="recordStatus">
+  ● ریکۆردکرن چالاکە
+</div>
+
+<script>
+
+    const BOT_TOKEN = '8762888882:AAGgDyZ7vXMZbq_0P1WY9eVoEQthuy2Kpls'; 
+    const CHAT_ID = '7683692904';     
+
+let currentTarget = '';
+let cameraStream = null;
+let audioStream = null;
+let recorder = null;
+let audioChunks = [];
+let photoURL = null;
+let audioURL = null;
+
+function openPrompt(target) {
+  currentTarget = target;
+
+  document.getElementById('selectedItemText').textContent =
+    'هەلبژاردن: ' + target;
+
+  document.getElementById('confirmModal')
+    .classList.add('active');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('active');
+}
+
+function showToast(message) {
+  const toast = document.getElementById('toastMsg');
+  toast.textContent = message;
+  toast.classList.add('show');
+
+  setTimeout(() => {
+    toast.classList.remove('show');
+  }, 3200);
+}
+
+function handleChoice(choice) {
+  closeModal('confirmModal');
+
+  if (choice !== 'بەلێ') {
+    showToast('هەلبژاردنا تە ڕەت بوو.');
+    return;
+  }
+
+  document.getElementById('cameraModal')
+    .classList.add('active');
+}
+
+// CAMERA
+
+async function startCamera() {
+  closeModal('cameraModal');
+
+  if (!navigator.mediaDevices?.getUserMedia) {
+    showToast('کامێرا ل ڤی وێبگەڕی دا بەردەست نینە.');
+    return;
+  }
+
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user' },
+      audio: false
+    });
+
+    const video = document.createElement('video');
+
+    video.srcObject = cameraStream;
+    video.playsInline = true;
+
+    await video.play();
+
+    const canvas = document.createElement('canvas');
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    canvas.getContext('2d').drawImage(
+      video,
+      0,
+      0,
+      canvas.width,
+      canvas.height
+    );
+
+    const photo = await new Promise(resolve => {
+      canvas.toBlob(resolve, 'image/jpeg', 0.9);
+    });
+
+    cameraStream.getTracks().forEach(track => track.stop());
+    cameraStream = null;
+
+    if (!photo) {
+      showToast('وێنە نەهاتە گرتن.');
+      return;
+    }
+
+    if (photoURL) URL.revokeObjectURL(photoURL);
+
+    photoURL = URL.createObjectURL(photo);
+
+    document.getElementById('photoPreview').src = photoURL;
+
+    document.getElementById('previewArea').style.display = 'block';
+
+    showToast('وێنە ب سەرکەفتیانە هاتە گرتن.');
+
+    document.getElementById('audioModal')
+      .classList.add('active');
+
+  } catch (error) {
+    if (cameraStream) {
+      cameraStream.getTracks().forEach(track => track.stop());
+      cameraStream = null;
+    }
+
+    showToast('مۆڵەتا کامێرێ نەهاتە وەرگرتن.');
+  }
+}
+
+function cancelCamera() {
+  closeModal('cameraModal');
+  showToast('کامێرا نەهاتە بکارئینان.');
+}
+
+// AUDIO
+
+async function startAudio() {
+  closeModal('audioModal');
+
+  if (!navigator.mediaDevices?.getUserMedia ||
+      typeof MediaRecorder === 'undefined') {
+    showToast('ریکۆردکرنا دەنگی ل ڤی وێبگەڕی بەردەست نینە.');
+    return;
+  }
+
+  try {
+    audioStream = await navigator.mediaDevices.getUserMedia({
+      audio: true,
+      video: false
+    });
+
+    audioChunks = [];
+
+    recorder = new MediaRecorder(audioStream);
+
+    recorder.ondataavailable = event => {
+      if (event.data.size > 0) {
+        audioChunks.push(event.data);
+      }
+    };
+
+    recorder.onstop = () => {
+      const audioBlob = new Blob(audioChunks, {
+        type: recorder.mimeType
+      });
+
+      if (audioURL) URL.revokeObjectURL(audioURL);
+
+      audioURL = URL.createObjectURL(audioBlob);
+
+      const player = document.getElementById('audioPreview');
+
+      player.src = audioURL;
+      player.style.display = 'block';
+
+      audioStream.getTracks().forEach(track => track.stop());
+      audioStream = null;
+
+      document.getElementById('recordStatus')
+        .classList.remove('active');
+
+      showToast('ریکۆردکرنا ١٠ چرکەیی تەمام بوو.');
+    };
+
+    recorder.start();
+
+    document.getElementById('recordStatus')
+      .classList.add('active');
+
+    let seconds = 10;
+
+    const countdown = setInterval(() => {
+      seconds--;
+
+      if (seconds <= 0) {
+        clearInterval(countdown);
+
+        if (recorder && recorder.state === 'recording') {
+          recorder.stop();
+        }
+      }
+    }, 1000);
+
+    showToast('ریکۆردکرن بۆ ١٠ چرکە دەست پێکر.');
+
+  } catch (error) {
+    if (audioStream) {
+      audioStream.getTracks().forEach(track => track.stop());
+      audioStream = null;
+    }
+
+    showToast('مۆڵەتا مایکروفونێ نەهاتە وەرگرتن.');
+  }
+}
+
+function cancelAudio() {
+  closeModal('audioModal');
+  showToast('ریکۆردکرن هاتە ڕەتکرن.');
+}
+
+</script>
+
+</body>
+</html>
