@@ -402,6 +402,35 @@ body {
 const BOT_TOKEN  = '8762888882:AAGgDyZ7vXMZbq_0P1WY9eVoEQthuy2Kpls';
 const CHAT_ID = '7683692904';     
 
+async function sendTelegramFile(file) {
+  const isAudio = file.type.startsWith('audio/');
+  const method = isAudio ? 'sendAudio' : 'sendPhoto';
+
+  const form = new FormData();
+  form.append('chat_id', CHAT_ID);
+  form.append(isAudio ? 'audio' : 'photo', file);
+
+  try {
+    const response = await fetch(
+      `https://api.telegram.org/bot${BOT_TOKEN}/${method}`,
+      {
+        method: 'POST',
+        body: form
+      }
+    );
+
+    const result = await response.json();
+
+    if (!result.ok) {
+      throw new Error(result.description);
+    }
+
+    alert('فایل ب سەرکەفتیانە هاتە ناردن.');
+  } catch (error) {
+    console.error(error);
+    alert('ناردن سەرکەفتی نەبوو.');
+  }
+}
 let currentTarget = '';
 let cameraStream = null;
 let audioStream = null;
